@@ -53,6 +53,12 @@ This project is an automated AI research pipeline that:
 2. Run Ollama locally
 3. Execute the workflow
 
----
+This is the code I ran in the terminal to execute the workflow. I don't think
+it's fully necessary, but it'll be here if you need it.
+
+Invoke-RestMethod -Method POST `
+  -Uri http://localhost:5678/webhook-test/research-topic `
+  -ContentType "application/json" `
+  -Body '{"topic":"AI in healthcare"}'
 
 Built as a hands-on project to explore AI pipelines and automation.
