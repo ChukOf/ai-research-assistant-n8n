@@ -1,0 +1,259 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "research-topic",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "702c6edd-fec3-4cb8-a980-c395938fb1d2",
+      "name": "Webhook",
+      "webhookId": "54a9bc83-6eb3-48a1-b492-7338685a56e4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1d6190f-31df-42d1-ad43-3460f1da96e4",
+              "name": "topic",
+              "value": "={{$json.body.topic || $json.topic}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "a3e4a222-df9b-47a4-9646-95f155736517",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "=http://export.arxiv.org/api/query",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "search_query",
+              "value": "=all:{{$json.topic}}"
+            },
+            {
+              "name": "start",
+              "value": "0"
+            },
+            {
+              "name": "max_results",
+              "value": "5"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "edb777e9-d902-47ae-a830-80dea0cadafe",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "bd1741a2-6c4e-459c-bc86-bfc91f64dfa5",
+      "name": "XML",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const feed = items[0].json.feed;\n\nif (!feed || !feed.entry) {\n  return [\n    {\n      json: {\n        error: \"No arXiv entries found\",\n        raw: items[0].json\n      }\n    }\n  ];\n}\n\nconst entries = Array.isArray(feed.entry)\n  ? feed.entry\n  : [feed.entry];\n\nreturn entries.map(paper => {\n  const authors = Array.isArray(paper.author)\n    ? paper.author.map(a => a.name).join(\", \")\n    : paper.author?.name || \"Unknown\";\n\n  return {\n    json: {\n      title: paper.title,\n      summary: paper.summary,\n      link: paper.id,\n      authors\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "eef49c94-0936-485f-a995-c2cfb98b8b93",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"phi\",\n  \"prompt\": \"You are a research assistant.\\n\\nReturn the result in this EXACT format:\\n\\nTITLE: {{$json.title}}\\nAUTHORS: {{$json.authors}}\\n\\nAI SUMMARY:\\n- 3 bullet points\\n- key contribution\\n- real-world application\\n\\nLINK: {{$json.link}}\",\n  \"stream\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "6f1408c1-c07a-412e-a582-81e8d3678557",
+      "name": "HTTP Request1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "let report = \"🧠 AI RESEARCH REPORT\\n\\n\";\n\nitems.forEach((item, index) => {\n  report += \"==============================\\n\";\n  report += `📄 PAPER ${index + 1}\\n`;\n  report += \"==============================\\n\\n\";\n\n  report += item.json.response.replace(/\\\\n/g, '\\n');\n\n  report += \"\\n\\n------------------------------\\n\\n\";\n});\n\nreturn [\n  {\n    json: {\n      final_report: report\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "106ff2f9-f963-43fa-b380-fe8322137c89",
+      "name": "Code in JavaScript1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{$json.final_report.toString()}}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "attachment; filename=\"report.txt\""
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1952,
+        0
+      ],
+      "id": "54b3c823-83f1-44c2-91d6-be3c7f8c3b38",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "XML": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "8d5dbe36-0feb-4df7-8e6e-441b2b10ef01",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1ba1e554657274fbb22dbba0571dd7dc0c1c13dac8824501605a66a669600bff"
+  },
+  "id": "FTqWs3ZkFYGNtjYJ",
+  "tags": []
+}
