@@ -98,29 +98,6 @@ curl -X POST "YOUR_N8N_WEBHOOK_URL" \
 
 The workflow searches arXiv, processes up to five records, sends paper information to Ollama, and returns the generated report as `report.txt`.
 
-## Screenshots
-
-Add screenshots captured from your own n8n instance to the `screenshots/` folder. Recommended screenshots:
-
-1. `workflow-overview.png` — the complete workflow showing all connected nodes.
-2. `arxiv-retrieval.png` — a successful arXiv HTTP Request / XML parsing execution.
-3. `ollama-summary.png` — the Ollama request output containing a generated summary.
-4. `final-report.png` — the final report returned by the webhook.
-
-Screenshots are not included in this package because they must come from the actual running application.
-
-## Testing
-
-The workflow's runtime status has not been verified while preparing this documentation. Before claiming successful execution, run it in the target environment and capture the actual results.
-
-Suggested checks:
-- Submit a normal research topic.
-- Inspect the arXiv API and XML node outputs.
-- Confirm that metadata is extracted.
-- Confirm that Ollama returns a response.
-- Confirm that the final webhook response contains the report.
-- Try an empty topic and observe how the current workflow behaves.
-
 ## Known Limitations
 
 - The workflow requests up to five arXiv results.
@@ -139,22 +116,3 @@ Suggested checks:
 - Support exporting reports as Markdown or PDF.
 - Add optional full-text paper analysis.
 - Store previous searches and summaries.
-
-## Repository Contents
-
-```text
-AI-Research-Assistant/
-├── workflow/
-│   └── ai-research-assistant.json
-├── docs/
-│   ├── PROJECT_PLAN.md
-│   ├── AI_USAGE_LOG.md
-│   └── TESTING.md
-├── screenshots/
-├── requirements.md
-└── README.md
-```
-
-## License
-
-Add a license only if you intend to distribute the project under its terms. No license is asserted by this repository template.
