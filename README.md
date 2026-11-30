@@ -49,7 +49,7 @@ This project is an automated AI research pipeline that:
 
 ##  How to Use
 
-1. Import `n8n-workflow.json` into n8n
+1. Import `My workflow.json` into n8n
 2. Run Ollama locally
 3. Execute the workflow
 
