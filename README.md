@@ -97,6 +97,8 @@ curl -X POST "YOUR_N8N_WEBHOOK_URL" \
 ```
 
 The workflow searches arXiv, processes up to five records, sends paper information to Ollama, and returns the generated report as `report.txt`.
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/ff5db9a6-f6ea-4f0a-ab78-73ca2e21dcab" />
+
 
 ## Known Limitations
 
